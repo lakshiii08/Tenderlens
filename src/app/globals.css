@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --background: #090b12;
+  --surface: #10131d;
+  --surface-raised: #151925;
+  --border: rgba(151, 160, 190, 0.12);
+  --muted: #8b91a5;
+  --text: #f4f5fb;
+  --indigo: #8585ff;
+  --violet: #bd8cff;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--background); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 80% -20%, rgba(82, 70, 165, 0.15), transparent 38%), var(--background);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+::selection { background: rgba(133, 133, 255, .3); }
+
+.panel { border: 1px solid var(--border); border-radius: 14px; background: linear-gradient(145deg, rgba(21,25,37,.94), rgba(15,18,28,.94)); }
+.eyebrow { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.subtle-grid { background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px); background-size: 28px 28px; }
+.scrollbar-hide::-webkit-scrollbar { display: none; }

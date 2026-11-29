@@ -15,23 +15,40 @@ Procurement teams spend time locating deadlines, qualification rules, financial 
 - Supabase Auth, per-account persistence, RLS-protected records, and private document buckets when configured. Without Supabase configuration, the app uses browser-local IndexedDB.
 - Six generated report types, including a complete bid package, rendered as PDFs by Hyper Elements.
 
-## Screenshots
+## Product tour
 
-The committed screenshots below are actual PDF pages rendered from the Hyper Elements report endpoint by the PDF scenario suite. They use synthetic test records. A browser-based, live AI/Supabase workflow screenshot is not included because this checkout has no configured project credentials.
+The workspace follows a tender from document intake through review and bid preparation:
 
-These application screenshots were captured from the optimized local app. They show the real setup/empty states because no account or tender data is configured in this workspace; no generated analysis result is represented as real output.
+1. **Analyze a tender:** upload a PDF, inspect extracted text and page references, then generate a source-linked screening.
+2. **Check fit and risk:** add company qualifications and supporting documents, then compare the saved tender with the company profile and review its risks.
+3. **Prepare a bid:** create and edit a technical proposal, enter financial line items, and review the calculated totals.
+4. **Export reports:** preview or download generated PDF reports for screening, eligibility, risk, technical and financial bids, or the complete bid package.
 
-| Dashboard | Tender upload |
+The app screenshots below show the actual local interface and its setup/empty states. They do not depict generated analysis results. The PDF examples use synthetic records rendered by the report endpoint's scenario suite. Live AI and Supabase workflows are not shown because this checkout has no project credentials configured.
+
+| Dashboard | Tender analyzer |
 | --- | --- |
-| ![TenderLens dashboard](docs/screenshots/application/dashboard.png) | ![Tender upload screen](docs/screenshots/application/tender-upload.png) |
+| ![TenderLens dashboard](docs/screenshots/application/dashboard.png) | ![Tender analyzer](docs/screenshots/application/analyzer.png) |
+
+| Tender upload | Company profile |
+| --- | --- |
+| ![Tender upload screen](docs/screenshots/application/tender-upload.png) | ![Company profile](docs/screenshots/application/company.png) |
 
 | Eligibility | Risk analysis |
 | --- | --- |
 | ![Eligibility screen](docs/screenshots/application/eligibility.png) | ![Risk analysis screen](docs/screenshots/application/risk.png) |
 
-| Proposal editor | PDF reports |
+| Proposal workspace | Proposal editor |
 | --- | --- |
-| ![Proposal editor](docs/screenshots/application/proposal-editor.png) | ![PDF reports screen](docs/screenshots/application/pdf-reports.png) |
+| ![Proposal workspace](docs/screenshots/application/proposals.png) | ![Proposal editor](docs/screenshots/application/proposal-editor.png) |
+
+| Reports | Settings |
+| --- | --- |
+| ![Reports screen](docs/screenshots/application/reports.png) | ![Settings screen](docs/screenshots/application/settings.png) |
+
+Responsive examples: [dashboard on tablet](docs/screenshots/application/dashboard-tablet.png), [dashboard on mobile](docs/screenshots/application/dashboard-mobile.png), [tender upload on tablet](docs/screenshots/application/tender-upload-tablet.png), [tender upload on mobile](docs/screenshots/application/tender-upload-mobile.png), and [analyzer on mobile](docs/screenshots/application/analyzer-mobile.png).
+
+### Generated PDF examples
 
 ![Tender screening report](docs/screenshots/pdf-reports/screening-cover.png)
 
@@ -55,9 +72,18 @@ Next.js App Router, React, TypeScript, Tailwind CSS, Gemini via `@google/genai`,
 
 The Gemini key is read only on the server. Long documents are divided into overlapping, page-aware chunks; response schemas are validated before application use. Transient rate-limit/server errors receive bounded retries. Prices are entered by the user and calculated locally. See `src/lib/gemini.ts` and the API routes for implementation details.
 
-### Hyper Elements
+### Hyper Elements PDF rendering
 
-Hyper Elements is the PDF renderer, not a decorative dependency. Six typed report templates in `src/lib/pdf/report-templates.tsx` use documented `@hyper-elements/react` components. `src/app/api/reports/generate/route.tsx` validates input, calls `renderPdf` from `@hyper-elements/react/pdf`, and returns PDF bytes. The editor preview and download use those same bytes. PDF output tests exercise all six templates and verify signatures, selectable text, page furniture, source content, and pricing. Reproduction details and actual rendered captures are in the source file and `docs/screenshots/pdf-reports/`.
+Hyper Elements renders the reports users preview and download; it is part of the actual report path. The six typed templates in `src/lib/pdf/report-templates.tsx` build screening, eligibility, risk, technical bid, financial bid, and complete bid package documents from `@hyper-elements/react` components. The API route at `src/app/api/reports/generate/route.tsx` validates report data, calls `renderPdf` from `@hyper-elements/react/pdf`, and returns PDF bytes. The report editor preview and downloaded file use those same bytes.
+
+To reproduce the rendered reports locally, install dependencies and run the PDF scenario suite:
+
+```bash
+npm install
+npm run test:pdf-reports
+```
+
+The suite sends synthetic report fixtures through the report API route and renders all six report types. It checks that each response is a valid, selectable-text PDF with expected source content, page headers/footers, and pricing. It saves generated PDFs under `tmp/pdfs/task7/` and refreshes representative rendered-page PNG captures under `docs/screenshots/pdf-reports/`. The three PDF examples above are those rendered captures: screening cover, financial bid content page, and complete bid package content page. The scenario implementation is in `scripts/pdf-report-scenarios.tsx`.
 
 ### Supabase
 

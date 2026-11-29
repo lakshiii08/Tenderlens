@@ -127,13 +127,6 @@ npm run build
 
 The test command runs eligibility, risk, proposal, and PDF report scenario suites. `npm run test:pdf-reports` also renders test PDFs and updates QA captures under `docs/screenshots/pdf-reports/`.
 
-## Vercel deployment
-
-Import the repository into Vercel, choose the Next.js preset, and set the environment variables above in the relevant environments. Apply the Supabase migration and configure Supabase Auth's production redirect URLs before enabling sign-in. Use a supported Node.js runtime and verify each live integration after deployment.
-
-The upload API currently accepts PDFs up to **19 MiB**, with bounded multipart overhead. Vercel Functions have a 4.5 MB request-body limit by default. Larger uploads require Vercel's large request-body support, which is currently documented as a public beta and has plan/runtime requirements; configure and verify that feature in the Vercel project before relying on uploads above the default limit. If that feature is unavailable, keep uploads below Vercel's default request limit or use a direct-to-private-Supabase upload flow. See Vercel's [request payload limit](https://vercel.com/docs/errors/function_payload_too_large) and [large request body announcement](https://vercel.com/changelog/vercel-functions-now-support-request-bodies-up-to-20mib). Gemini requests can take several minutes; validate the selected Vercel plan's function duration against the bounded API timeout before production use.
-
-No Vercel CLI or production credentials are configured in this workspace, so no deployment URL is claimed.
 
 ## Known limitations and next improvements
 
@@ -144,7 +137,3 @@ No Vercel CLI or production credentials are configured in this workspace, so no 
 - Vercel's default function request size is smaller than the app's maximum upload, so large-upload deployment needs explicit platform support or a direct storage upload path.
 - Proposal approval is represented in the data flow; a multi-person approval workflow and notifications are not available.
 - Useful next work includes OCR, direct-to-storage uploads, stronger collaborative review, and automated browser end-to-end tests against a dedicated Supabase test project.
-
-## Hyper Elements challenge checklist
-
-The [official challenge announcement](https://github.com/hyper-elements/hyper-elements/discussions/209) describes a public GitHub repository, a README with project explanation, Hyper Elements usage, reproduction instructions and a screenshot/GIF/video, plus submission through the official form. It does not require a live deployment. This repository is connected to `https://github.com/lakshiii08/Tenderlens.git`, but GitHub CLI is not authenticated here, so visibility, latest remote state, starring, and submission have not been verified or performed. The project has not been submitted.

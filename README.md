@@ -26,27 +26,23 @@ The workspace follows a tender from document intake through review and bid prepa
 
 The app screenshots below show the actual local interface and its setup/empty states. They do not depict generated analysis results. The PDF examples use synthetic records rendered by the report endpoint's scenario suite. Live AI and Supabase workflows are not shown because this checkout has no project credentials configured.
 
-| Dashboard | Tender analyzer |
+| Dashboard | Tender intake |
 | --- | --- |
-| ![TenderLens dashboard](docs/screenshots/application/dashboard.png) | ![Tender analyzer](docs/screenshots/application/analyzer.png) |
+| ![TenderLens dashboard](docs/screenshots/application/dashboard.png) | ![Tender intake](docs/screenshots/application/analyzer.png) |
 
-| Tender upload | Company profile |
+| Company profile | Eligibility |
 | --- | --- |
-| ![Tender upload screen](docs/screenshots/application/tender-upload.png) | ![Company profile](docs/screenshots/application/company.png) |
+| ![Company profile](docs/screenshots/application/company.png) | ![Eligibility screen](docs/screenshots/application/eligibility.png) |
 
-| Eligibility | Risk analysis |
+| Risk analysis | Proposal workspace |
 | --- | --- |
-| ![Eligibility screen](docs/screenshots/application/eligibility.png) | ![Risk analysis screen](docs/screenshots/application/risk.png) |
-
-| Proposal workspace | Proposal editor |
-| --- | --- |
-| ![Proposal workspace](docs/screenshots/application/proposals.png) | ![Proposal editor](docs/screenshots/application/proposal-editor.png) |
+| ![Risk analysis screen](docs/screenshots/application/risk.png) | ![Proposal workspace](docs/screenshots/application/proposals.png) |
 
 | Reports | Settings |
 | --- | --- |
 | ![Reports screen](docs/screenshots/application/reports.png) | ![Settings screen](docs/screenshots/application/settings.png) |
 
-Responsive examples: [dashboard on tablet](docs/screenshots/application/dashboard-tablet.png), [dashboard on mobile](docs/screenshots/application/dashboard-mobile.png), [tender upload on tablet](docs/screenshots/application/tender-upload-tablet.png), [tender upload on mobile](docs/screenshots/application/tender-upload-mobile.png), and [analyzer on mobile](docs/screenshots/application/analyzer-mobile.png).
+Responsive examples: [dashboard on tablet](docs/screenshots/application/dashboard-tablet.png), [dashboard on mobile](docs/screenshots/application/dashboard-mobile.png), [tender intake on tablet](docs/screenshots/application/tender-upload-tablet.png), and [tender intake on mobile](docs/screenshots/application/analyzer-mobile.png).
 
 ### Generated PDF examples
 

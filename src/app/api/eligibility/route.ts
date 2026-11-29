@@ -1,5 +1,6 @@
 import { evaluateEligibility } from "@/lib/eligibility-engine";
 import { EligibilityRequestSchema } from "@/types/eligibility";
+import { apiAuthFailure } from "@/lib/supabase/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +34,8 @@ async function readBody(request: Request): Promise<string> {
 }
 
 export async function POST(request: Request) {
+  const authFailure = await apiAuthFailure();
+  if (authFailure) return authFailure;
   if (!(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
     return error("invalid_content_type", "Send the tender analysis and company profile as application/json.", 415);
   }

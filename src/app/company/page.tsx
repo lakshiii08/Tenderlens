@@ -1,4 +1,4 @@
-import { PageTitle } from "@/components/ui";
+﻿import { PageTitle } from "@/components/ui";
 import { CompanyProfileWorkspace } from "@/components/company/company-profile-workspace";
 
 export default function CompanyPage() {

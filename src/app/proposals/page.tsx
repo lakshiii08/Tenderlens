@@ -1,4 +1,4 @@
-import { PageTitle } from "@/components/ui";
+﻿import { PageTitle } from "@/components/ui";
 import { ProposalsWorkspace } from "@/components/proposals/proposals-workspace";
 
 export default function ProposalsPage() {

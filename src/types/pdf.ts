@@ -19,6 +19,7 @@ export interface PdfMetadata {
 }
 
 export interface PdfExtractionResult {
+  storagePath?: string;
   document: { name: string; size: number; type: "application/pdf" };
   extraction: {
     status: ExtractionStatus;

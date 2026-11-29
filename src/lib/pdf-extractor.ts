@@ -35,7 +35,7 @@ function errorName(error: unknown): string {
 
 export async function extractPdfText(data: Uint8Array, name: string, size: number): Promise<PdfExtractionResult> {
   if (!data.byteLength) throw new PdfExtractionError("empty_file", "The selected PDF is empty.", 400);
-  if (data.byteLength > MAX_PDF_BYTES) throw new PdfExtractionError("file_too_large", "PDF files must be 20 MB or smaller.", 413);
+  if (data.byteLength > MAX_PDF_BYTES) throw new PdfExtractionError("file_too_large", "PDF files must be 19 MiB or smaller.", 413);
   if (new TextDecoder("ascii").decode(data.subarray(0, 5)) !== "%PDF-") {
     throw new PdfExtractionError("invalid_pdf", "The file does not have a valid PDF signature.", 415);
   }

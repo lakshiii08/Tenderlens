@@ -1,5 +1,6 @@
 import { analyzeTenderRisks, GeminiServiceError } from "@/lib/gemini";
 import { RiskAnalysisRequestSchema, RiskAnalysisResultSchema } from "@/types/risk-analysis";
+import { apiAuthFailure } from "@/lib/supabase/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,6 +33,8 @@ async function readLimitedBody(request: Request): Promise<string> {
 }
 
 export async function POST(request: Request) {
+  const authFailure = await apiAuthFailure();
+  if (authFailure) return authFailure;
   if (!(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
     return jsonError("invalid_content_type", "Send the analyzed tender and source pages as application/json.", 415);
   }

@@ -3,6 +3,9 @@ import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { extractPdfText, PdfExtractionError } from "@/lib/pdf-extractor";
 import { MAX_PDF_BYTES } from "@/lib/pdf-constants";
+import { apiAuthFailure } from "@/lib/supabase/auth";
+import { hasSupabaseConfig } from "@/lib/supabase/config";
+import { getApiUser } from "@/lib/supabase/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +35,7 @@ async function readMultipartPdf(request: Request, contentType: string): Promise<
   const parser = Busboy({
     headers: { "content-type": contentType },
     // Busboy truncates when the limit is reached, so allow one sentinel byte
-    // and enforce the inclusive 20 MiB maximum after the stream is collected.
+    // and enforce the inclusive 19 MiB file maximum after collection.
     limits: { fileSize: MAX_PDF_BYTES + 1, files: 1, fields: 0, parts: 2, headerPairs: 32 },
   });
   let receivedBytes = 0;
@@ -52,12 +55,12 @@ async function readMultipartPdf(request: Request, contentType: string): Promise<
 
     const chunks: Buffer[] = [];
     stream.on("limit", () => {
-      state.uploadError = new UploadRequestError("file_too_large", "PDF files must be 20 MB or smaller.", 413);
+      state.uploadError = new UploadRequestError("file_too_large", "PDF files must be 19 MiB or smaller.", 413);
     });
     stream.on("data", (chunk: Buffer) => chunks.push(chunk));
     stream.on("end", () => {
       if (stream.truncated) {
-        state.uploadError = new UploadRequestError("file_too_large", "PDF files must be 20 MB or smaller.", 413);
+        state.uploadError = new UploadRequestError("file_too_large", "PDF files must be 19 MiB or smaller.", 413);
         return;
       }
       state.uploaded = { buffer: Buffer.concat(chunks), name: info.filename || "upload.pdf", mimeType: info.mimeType };
@@ -81,7 +84,7 @@ async function readMultipartPdf(request: Request, contentType: string): Promise<
       const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
       receivedBytes += bytes.byteLength;
       if (receivedBytes > MAX_REQUEST_BYTES) {
-        callback(new UploadRequestError("file_too_large", "PDF files must be 20 MB or smaller.", 413));
+        callback(new UploadRequestError("file_too_large", "PDF files must be 19 MiB or smaller.", 413));
         return;
       }
       callback(null, bytes);
@@ -100,7 +103,7 @@ async function readMultipartPdf(request: Request, contentType: string): Promise<
   if (!state.uploaded) throw new UploadRequestError("missing_file", "No PDF was found in the upload form.", 400);
   const uploaded = state.uploaded;
   if (uploaded.buffer.byteLength > MAX_PDF_BYTES) {
-    throw new UploadRequestError("file_too_large", "PDF files must be 20 MB or smaller.", 413);
+    throw new UploadRequestError("file_too_large", "PDF files must be 19 MiB or smaller.", 413);
   }
   if (!uploaded.name.toLowerCase().endsWith(".pdf") || (uploaded.mimeType && uploaded.mimeType !== "application/pdf")) {
     throw new UploadRequestError("invalid_file_type", "Only PDF files are accepted.", 415);
@@ -110,6 +113,8 @@ async function readMultipartPdf(request: Request, contentType: string): Promise<
 }
 
 export async function POST(request: Request) {
+  const authFailure = await apiAuthFailure();
+  if (authFailure) return authFailure;
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.toLowerCase().startsWith("multipart/form-data;")) {
     return jsonError("invalid_content_type", "Send the PDF as multipart/form-data.", 415);
@@ -117,13 +122,23 @@ export async function POST(request: Request) {
 
   const contentLength = Number(request.headers.get("content-length"));
   if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
-    return jsonError("file_too_large", "PDF files must be 20 MB or smaller.", 413);
+    return jsonError("file_too_large", "PDF files must be 19 MiB or smaller.", 413);
   }
 
   try {
     const upload = await readMultipartPdf(request, contentType);
     const result = await extractPdfText(new Uint8Array(upload.buffer), upload.name, upload.buffer.byteLength);
-    return Response.json({ ok: true, ...result });
+    let storagePath: string | undefined;
+    if (hasSupabaseConfig()) {
+      const auth = await getApiUser();
+      if (!auth) return jsonError("unauthorized", "Sign in to continue.", 401);
+      const kind = request.headers.get("x-tenderlens-document-kind") === "company" ? "company-documents" : "tender-documents";
+      const safeName = upload.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-150) || "document.pdf";
+      storagePath = `${auth.user.id}/uploads/${crypto.randomUUID()}-${safeName}`;
+      const { error: storageError } = await auth.supabase.storage.from(kind).upload(storagePath, upload.buffer, { contentType: "application/pdf", upsert: false });
+      if (storageError) return jsonError("document_save_failed", "The PDF could not be saved securely. Check your private storage bucket setup and retry.", 500);
+    }
+    return Response.json({ ok: true, ...result, ...(storagePath ? { storagePath } : {}) });
   } catch (error) {
     if (error instanceof UploadRequestError || error instanceof PdfExtractionError) {
       return jsonError(error.code, error.message, error.status);

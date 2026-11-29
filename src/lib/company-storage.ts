@@ -1,4 +1,6 @@
 import type { CompanyProfile } from "@/types/company";
+import { hasSupabaseConfig } from "@/lib/supabase/config";
+import { cloudClient } from "@/lib/supabase/browser-data";
 
 const DATABASE = "tenderlens-local";
 const STORE = "company-profiles";
@@ -20,6 +22,20 @@ function openDatabase(): Promise<IDBDatabase> {
 }
 
 export async function loadCompanyProfile(): Promise<CompanyProfile | null> {
+  if (hasSupabaseConfig()) {
+    const { client, user } = await cloudClient();
+    const { data, error } = await client.from("companies").select("*").eq("owner_id", user.id).maybeSingle();
+    if (error) throw new Error("Could not load the company profile from your account.");
+    if (!data) return null;
+    const capabilities = data.technical_capabilities as Record<string, unknown>;
+    return {
+      id: "default-company", updatedAt: data.updated_at,
+      basic: { legalName: data.company_name ?? "", registrationNumber: data.registration_number ?? "", companyType: data.company_type ?? "", incorporationDate: data.incorporation_date ?? "", gstin: data.gstin ?? "", pan: data.pan ?? "", registeredAddress: data.registered_address ?? "", industry: (data.technical_capabilities as Record<string,string>)?.industry ?? "" },
+      financial: data.financial_information as CompanyProfile["financial"], experience: data.experience_information as CompanyProfile["experience"],
+      certifications: data.certifications as CompanyProfile["certifications"],
+      capabilities: capabilities as CompanyProfile["capabilities"], documents: (capabilities.documents as CompanyProfile["documents"]) ?? [],
+    };
+  }
   const database = await openDatabase();
   return new Promise((resolve, reject) => {
     const request = database.transaction(STORE, "readonly").objectStore(STORE).get(PROFILE_KEY);
@@ -29,6 +45,13 @@ export async function loadCompanyProfile(): Promise<CompanyProfile | null> {
 }
 
 export async function saveCompanyProfile(profile: CompanyProfile): Promise<void> {
+  if (hasSupabaseConfig()) {
+    const { client, user } = await cloudClient();
+    const capabilities = { ...profile.capabilities, industry: profile.basic.industry, documents: profile.documents };
+    const { error } = await client.from("companies").upsert({ owner_id: user.id, company_name: profile.basic.legalName, registration_number: profile.basic.registrationNumber || null, gstin: profile.basic.gstin || null, pan: profile.basic.pan || null, company_type: profile.basic.companyType || null, incorporation_date: profile.basic.incorporationDate || null, registered_address: profile.basic.registeredAddress || null, financial_information: profile.financial, experience_information: profile.experience, certifications: profile.certifications, technical_capabilities: capabilities }, { onConflict: "owner_id" });
+    if (error) throw new Error("Could not save the company profile to your account.");
+    return;
+  }
   const database = await openDatabase();
   return new Promise((resolve, reject) => {
     const transaction = database.transaction(STORE, "readwrite");

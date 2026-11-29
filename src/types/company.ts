@@ -6,6 +6,7 @@ export const ProfileDocumentSchema = z.object({
   size: z.number().int().nonnegative(),
   field: z.string().min(1).max(100),
   uploadedAt: z.string(),
+  storagePath: z.string().max(1000).optional(),
   status: z.enum(["complete", "ocr_required", "no_text"]),
   pages: z.array(z.object({
     pageNumber: z.number().int().positive(),

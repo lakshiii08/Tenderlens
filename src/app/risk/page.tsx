@@ -1,4 +1,4 @@
-import { PageTitle } from "@/components/ui";
+﻿import { PageTitle } from "@/components/ui";
 import { RiskDashboard } from "@/components/risk/risk-dashboard";
 
 export default function RiskPage() {

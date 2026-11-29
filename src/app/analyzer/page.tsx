@@ -1,4 +1,4 @@
-import { PageTitle } from "@/components/ui";
+﻿import { PageTitle } from "@/components/ui";
 import { PdfUploadWorkspace } from "@/components/analyzer/pdf-upload-workspace";
 
 export default function AnalyzerPage() {

@@ -9,5 +9,6 @@ export interface SavedTenderAnalysis {
   pageReferences?: Array<{ pageNumber: number; reference: string }>;
   pages?: Array<{ pageNumber: number; pageLabel: string; reference: string; text: string }>;
   extractionComplete?: boolean;
+  documentPath?: string;
   analysis: TenderAnalysis;
 }
